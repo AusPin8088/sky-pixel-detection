@@ -80,12 +80,37 @@ The repository includes a small tracked sample set under `assets/samples` so the
 
 ![Reference mask 684](assets/samples/sample-mask-684.png)
 
+## Sample Results
+
+Two sample images were exported through the current pipeline and saved under `results/samples`.
+
+| Dataset | Sample image | IoU (%) | Note |
+| --- | --- | ---: | --- |
+| `623` | `20120901_084151.jpg` | 0.0000 | Failure case. The script flags this sample as likely non-daytime, which exposes a limitation in the day/night heuristic. |
+| `684` | `20120603_004139.jpg` | 94.6312 | Strong segmentation result on the included SkyFinder sample. |
+
+### Predicted Mask 623
+
+![Predicted mask 623](results/samples/sample-623-predicted-mask.png)
+
+### Skyline Overlay 623
+
+![Skyline overlay 623](results/samples/sample-623-overlay.png)
+
+### Predicted Mask 684
+
+![Predicted mask 684](results/samples/sample-684-predicted-mask.png)
+
+### Skyline Overlay 684
+
+![Skyline overlay 684](results/samples/sample-684-overlay.png)
+
 ## Included Documentation
 
 - Technical report: `docs/sky-pixel-detection-report.doc`
 
 ## Next Improvements
 
-1. Add sample output masks or screenshots to `results`.
-2. Add a short comparison table of IoU results to this README.
-3. Refactor the script into smaller modules if you want a cleaner portfolio presentation.
+1. Export more representative day and night examples to `results/samples`.
+2. Refactor the script into smaller modules if you want a cleaner portfolio presentation.
+3. Add a PDF version of the report for easier GitHub previewing.

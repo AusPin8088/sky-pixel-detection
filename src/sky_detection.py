@@ -13,6 +13,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
+RESULTS_DIR = PROJECT_ROOT / "results"
 
 #----------------------------Helper functions----------------------------
 
@@ -190,6 +191,10 @@ def calculate_color_center_and_std(image, mask):
 
     # Calculate color center and standard deviation for the sky region
     sky_pixels = lab_image[mask > 0]
+    if sky_pixels.size == 0:
+        # Avoid NaN propagation when the initial mask contains no sky pixels.
+        return np.zeros(3, dtype=np.float32), np.ones(3, dtype=np.float32)
+
     sky_color_center = np.mean(sky_pixels, axis=0)
     sky_color_std = np.std(sky_pixels, axis=0)
 
@@ -237,9 +242,30 @@ def final_probability_map(color_probabilities, gradient_probabilities, vertical_
     return refined_map
 
 
+def save_result_artifacts(image_path, qvga_image, predicted_mask, output_dir, output_prefix):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    mask_path = output_dir / f"{output_prefix}-predicted-mask.png"
+    overlay_path = output_dir / f"{output_prefix}-overlay.png"
+
+    cv2.imwrite(str(mask_path), predicted_mask)
+
+    overlay = qvga_image.copy()
+    border_points = np.argmax(predicted_mask == 0, axis=0)
+    for x, y in enumerate(border_points):
+        if y < overlay.shape[0]:
+            cv2.line(overlay, (x, y), (x, overlay.shape[0]), (0, 255, 0), 1)
+
+    cv2.imwrite(str(overlay_path), overlay)
+
+    print(f"Saved predicted mask to: {mask_path}")
+    print(f"Saved skyline overlay to: {overlay_path}")
+
+
 # ----------------------------Main function----------------------------
 
-def sky_detection(image_path, solution_qvga, best_daytime_mask=None):
+def sky_detection(image_path, solution_qvga, best_daytime_mask=None, display=False, output_dir=None, output_prefix=None):
     img = cv2.imread(image_path)           
 
     # Create the image pyramid for the original image
@@ -293,13 +319,13 @@ def sky_detection(image_path, solution_qvga, best_daytime_mask=None):
     print("image : "+image_path)
     print("Accuracy : "+str(roundedAcc))
     print()
-    # # Display the original image and the sky mask
-    # cv2.imshow("Original Image", vga_image)
-    # cv2.imshow("Sky Mask", postprocessed_mask)
-    # cv2.imshow("Normalized Probability Map", normalized_probability_map)
-    
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+
+    if output_dir is not None and output_prefix is not None:
+        save_result_artifacts(image_path, qvga_image, normalized_probability_map.astype(np.uint8), output_dir, output_prefix)
+
+    if display:
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
 
     # Return the accuracy and the normalized probability map (sky mask)
     return roundedAcc, normalized_probability_map
@@ -435,9 +461,45 @@ def process_subdirectory(parent_directory, mask_directory, user_input):
 
     return best_accuracy, best_daytime_mask, best_image_path, dataset_accuracies, dataset_total_images
 
+
+def load_solution_mask(dataset_name):
+    mask_path = DATA_DIR / "solution_mask" / f"{dataset_name}.png"
+    solutionmask = cv2.imread(str(mask_path))
+    solutionmask = cv2.cvtColor(solutionmask, cv2.COLOR_BGR2GRAY)
+    solution_pyramid = create_image_pyramid(solutionmask)
+    return solution_pyramid[-1]
+
+
+def export_sample_results():
+    sample_jobs = [
+        ("623", "20120901_084151.jpg", "sample-623"),
+        ("684", "20120603_004139.jpg", "sample-684"),
+    ]
+
+    output_dir = RESULTS_DIR / "samples"
+    results = []
+
+    for dataset_name, file_name, output_prefix in sample_jobs:
+        image_path = DATA_DIR / "resources" / dataset_name / file_name
+        solution_qvga = load_solution_mask(dataset_name)
+        accuracy, _ = sky_detection(
+            str(image_path),
+            solution_qvga,
+            display=False,
+            output_dir=output_dir,
+            output_prefix=output_prefix,
+        )
+        results.append((dataset_name, file_name, accuracy))
+
+    return results
+
 #----------------------------Run----------------------------
 
 def main():
+    if os.environ.get("SKY_DETECTION_EXPORT_SAMPLES") == "1":
+        export_sample_results()
+        return
+
     parent_directory = DATA_DIR / "resources"
     mask_directory = DATA_DIR / "solution_mask"
 
