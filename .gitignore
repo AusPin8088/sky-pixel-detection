@@ -30,3 +30,6 @@ Thumbs.db
 
 # Generated outputs
 results/generated/
+
+# Local datasets
+data/resources/

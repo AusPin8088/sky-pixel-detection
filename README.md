@@ -2,6 +2,10 @@
 
 A computer vision project for detecting and segmenting sky regions from outdoor images using Python and OpenCV.
 
+## Overview
+
+This project applies classical computer vision techniques to identify sky regions in outdoor images and generate binary segmentation masks. The implementation focuses on Sobel-gradient-based border detection, probability-based border optimization, and mask post-processing, then evaluates performance with Intersection over Union (IoU) against reference masks from the SkyFinder dataset.
+
 ## Features
 
 - Detect sky regions from outdoor images
@@ -16,22 +20,47 @@ A computer vision project for detecting and segmenting sky regions from outdoor 
 - Python
 - OpenCV
 - NumPy
-- Matplotlib
 
-## Suggested Structure
+## Project Structure
 
-- `src` stores the segmentation pipeline and evaluation scripts
-- `docs` stores the technical report and supporting writeups
+- `src/sky_detection.py` contains the segmentation pipeline and evaluation flow
+- `docs/sky-pixel-detection-report.doc` contains the technical report
+- `data/resources` stores the local SkyFinder image subsets used for processing
+- `data/solution_mask` stores the reference segmentation masks
+- `data/test` stores small sample test images
 - `results` stores generated masks, charts, and sample outputs
 - `assets` stores images used in the README or portfolio presentation
 
-## Project Summary
+## How To Run
 
-This project explores sky segmentation in outdoor scenes using classical computer vision techniques instead of deep learning. The workflow combines gradient-based analysis, border optimization, and post-processing to produce binary segmentation masks, then measures performance against ground-truth labels from the SkyFinder dataset using IoU.
+1. Create and activate a virtual environment.
+2. Install dependencies:
 
-## Next Steps
+```powershell
+pip install -r requirements.txt
+```
 
-1. Move your source files into `src`.
-2. Move your report into `docs`.
-3. Add sample output images into `results` or `assets`.
-4. Update this README with setup instructions, example results, and screenshots once the files are in place.
+3. Make sure the local dataset folders exist:
+   - `data/resources`
+   - `data/solution_mask`
+4. Run the script:
+
+```powershell
+python src/sky_detection.py
+```
+
+The script prompts you to choose a dataset subfolder and the number of images to process.
+
+## Dataset Note
+
+The full image dataset under `data/resources` is intentionally ignored by git because it is large and should stay local. The smaller reference masks and sample files can remain in the repository.
+
+## Included Documentation
+
+- Technical report: `docs/sky-pixel-detection-report.doc`
+
+## Next Improvements
+
+1. Add sample output masks or screenshots to `results`.
+2. Add a short comparison table of IoU results to this README.
+3. Refactor the script into smaller modules if you want a cleaner portfolio presentation.
