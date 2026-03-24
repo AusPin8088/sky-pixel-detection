@@ -105,6 +105,19 @@ Two sample images were exported through the current pipeline and saved under `re
 
 ![Skyline overlay 684](results/samples/sample-684-overlay.png)
 
+## Reported Results
+
+The technical report evaluates average IoU across four SkyFinder datasets using sample sizes of 500, 1000, and 1500 images.
+
+| Dataset | Average IoU (%) 500 | Average IoU (%) 1000 | Average IoU (%) 1500 |
+| --- | ---: | ---: | ---: |
+| `10917` | `89.6061` | `89.9858` | `89.2410` |
+| `9730` | `50.2664` | `68.1195` | `71.9825` |
+| `684` | `86.3988` | `86.7341` | `85.6804` |
+| `623` | `66.2784` | `69.3539` | `69.7368` |
+
+These reported results match the discussion in the report: dataset `10917` is consistently strong, `684` is stable above the 85% target, `9730` improves with larger samples, and `623` remains harder because the skyline is less distinct and the sky/ground colors are similar.
+
 ## Included Documentation
 
 - Technical report: `docs/sky-pixel-detection-report.doc`
