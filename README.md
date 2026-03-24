@@ -55,6 +55,31 @@ The script prompts you to choose a dataset subfolder and the number of images to
 
 The full image dataset under `data/resources` is intentionally ignored by git because it is large and should stay local. The smaller reference masks and sample files can remain in the repository.
 
+## Sample Files Included
+
+The repository includes a small tracked sample set under `assets/samples` so the project can be reviewed without downloading the full local dataset:
+
+- `sample-input-623.jpg`
+- `sample-input-684.jpg`
+- `sample-mask-623.png`
+- `sample-mask-684.png`
+
+### Sample Input 623
+
+![Sample input 623](assets/samples/sample-input-623.jpg)
+
+### Reference Mask 623
+
+![Reference mask 623](assets/samples/sample-mask-623.png)
+
+### Sample Input 684
+
+![Sample input 684](assets/samples/sample-input-684.jpg)
+
+### Reference Mask 684
+
+![Reference mask 684](assets/samples/sample-mask-684.png)
+
 ## Included Documentation
 
 - Technical report: `docs/sky-pixel-detection-report.doc`
