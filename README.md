@@ -122,8 +122,8 @@ These reported results match the discussion in the report: dataset `10917` is co
 
 - Technical report: `docs/sky-pixel-detection-report.doc`
 
-## Next Improvements
+## Limitations
 
-1. Export more representative day and night examples to `results/samples`.
-2. Refactor the script into smaller modules if you want a cleaner portfolio presentation.
-3. Add a PDF version of the report for easier GitHub previewing.
+- Dataset `623` is more difficult because the skyline is less distinct and the sky/ground colors can be similar.
+- Night images are harder to segment reliably because contrast and energy changes are weaker than in daytime scenes.
+- Small or partially occluded sky regions remain challenging for this horizon-based approach compared with pixel-wise machine learning methods.
